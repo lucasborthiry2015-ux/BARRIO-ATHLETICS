@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barrio Athletics — Del Barrio Para El Mundo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f5f5f5;
+    --silver: #c0c0c0;
+    --silver-bright: #e8e8e8;
+    --silver-dark: #7a7a7a;
+    --gray: #1a1a1a;
+    --gray-mid: #2e2e2e;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.15em;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-logo span {
+    color: var(--silver);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--silver-dark);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--silver-bright); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 48px 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 75% 40%, rgba(192,192,192,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 20% 80%, rgba(192,192,192,0.04) 0%, transparent 50%),
+      linear-gradient(160deg, #111 0%, #080808 60%);
+  }
+
+  .hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(192,192,192,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(192,192,192,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 30%, transparent 100%);
+  }
+
+  /* BIG BACKGROUND TEXT */
+  .hero-bg-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(120px, 22vw, 320px);
+    letter-spacing: -0.02em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(192,192,192,0.08);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    animation: fadeIn 1.5s ease forwards;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--silver);
+    border: 1px solid rgba(192,192,192,0.25);
+    padding: 6px 16px;
+    margin-bottom: 28px;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 10vw, 130px);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    margin-bottom: 28px;
+  }
+
+  .hero-title .line-silver {
+    color: var(--silver);
+    display: block;
+  }
+
+  .hero-title .line-white {
+    color: var(--white);
+    display: block;
+  }
+
+  .hero-title .line-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--silver-dark);
+    display: block;
+  }
+
+  .hero-sub {
+    font-family: 'Barlow', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--silver-dark);
+    line-height: 1.6;
+    max-width: 480px;
+    margin-bottom: 44px;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: linear-gradient(135deg, var(--silver-bright) 0%, var(--silver) 100%);
+    padding: 16px 40px;
+    text-decoration: none;
+    position: relative;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #fff 0%, var(--silver-bright) 100%);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--silver);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.2s;
+  }
+
+  .btn-secondary::after {
+    content: '→';
+    transition: transform 0.2s;
+  }
+
+  .btn-secondary:hover { color: var(--white); }
+  .btn-secondary:hover::after { transform: translateX(4px); }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--gray);
+    border-top: 1px solid rgba(192,192,192,0.1);
+    border-bottom: 1px solid rgba(192,192,192,0.1);
+    overflow: hidden;
+    padding: 14px 0;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 18s linear infinite;
+    width: max-content;
+  }
+
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    color: var(--silver-dark);
+    padding: 0 40px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .marquee-item span.dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--silver);
+    display: inline-block;
+  }
+
+  /* PRODUCTS SECTION */
+  .section {
+    padding: 100px 48px;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1;
+    margin-bottom: 60px;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .product-card {
+    background: var(--gray);
+    aspect-ratio: 3/4;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .product-card:first-child {
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+
+  .product-card-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1c1c1c, #111);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .product-card:hover .product-card-bg {
+    transform: scale(1.04);
+  }
+
+  .product-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-icon {
+    font-size: 4rem;
+    opacity: 0.12;
+  }
+
+  .product-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8,8,8,0.9) 0%, transparent 60%);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .product-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin-bottom: 6px;
+  }
+
+  .product-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+    color: var(--white);
+  }
+
+  .product-corner {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(192,192,192,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.3s;
+  }
+
+  .product-card:hover .product-corner {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .product-corner span { font-size: 0.8rem; color: var(--silver); }
+
+  /* MANIFIESTO */
+  .manifesto {
+    padding: 100px 48px;
+    position: relative;
+    overflow: hidden;
+    background: var(--gray);
+  }
+
+  .manifesto-bg-text {
+    position: absolute;
+    top: 50%;
+    right: -40px;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 14vw, 200px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(192,192,192,0.05);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .manifesto-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+  }
+
+  .manifesto-quote {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 4.5vw, 58px);
+    line-height: 1.05;
+    margin-bottom: 32px;
+    color: var(--white);
+  }
+
+  .manifesto-quote em {
+    font-style: normal;
+    color: var(--silver);
+  }
+
+  .manifesto-body {
+    font-size: 1rem;
+    color: var(--silver-dark);
+    line-height: 1.7;
+    max-width: 520px;
+    font-weight: 300;
+  }
+
+  .manifesto-stats {
+    display: flex;
+    gap: 60px;
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(192,192,192,0.1);
+  }
+
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--silver);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--silver-dark);
+  }
+
+  /* CATEGORIES */
+  .categories {
+    padding: 100px 48px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .cat-card {
+    background: var(--gray);
+    padding: 48px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .cat-card:hover { background: #222; }
+
+  .cat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: rgba(192,192,192,0.08);
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+
+  .cat-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .cat-desc {
+    font-size: 0.9rem;
+    color: var(--silver-dark);
+    line-height: 1.6;
+    font-weight: 300;
+    margin-bottom: 28px;
+  }
+
+  .cat-link {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--silver);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+
+  .cat-link:hover { color: var(--white); }
+
+  .cat-border {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, var(--silver), transparent);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .cat-card:hover .cat-border { width: 100%; }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 120px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(192,192,192,0.05) 0%, transparent 70%);
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 110px);
+    line-height: 0.95;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .cta-title .outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(192,192,192,0.3);
+    display: block;
+  }
+
+  .cta-sub {
+    font-size: 1rem;
+    color: var(--silver-dark);
+    font-weight: 300;
+    margin-bottom: 48px;
+    letter-spacing: 0.05em;
+  }
+
+  .cta-btn-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 48px;
+    border-top: 1px solid rgba(192,192,192,0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--silver-dark);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--silver-dark);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--silver); }
+
+  .footer-copy {
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.75rem;
+    color: #444;
+  }
+
+  /* ANIMATIONS */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* SILVER LINE DECORATOR */
+  .silver-line {
+    display: inline-block;
+    width: 40px;
+    height: 1px;
+    background: var(--silver);
+    margin-right: 12px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">BARRIO <span>ATHLETICS</span></a>
+  <ul class="nav-links">
+    <li><a href="#productos">Productos</a></li>
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-bg-text">BARRIO</div>
+
+  <div class="hero-content">
+    <div class="hero-tag">&#9632; Del Barrio Para El Mundo</div>
+    <h1 class="hero-title">
+      <span class="line-outline">VESTITE</span>
+      <span class="line-white">CON</span>
+      <span class="line-silver">IDENTIDAD.</span>
+    </h1>
+    <p class="hero-sub">
+      Ropa que nació en el barrio, diseñada para los que se forjan en el gym. 
+      Suplementos, compresión y oversize — todo con la mentalidad que te lleva más lejos.
+    </p>
+    <div class="hero-actions">
+      <a href="#contacto" class="btn-primary">Ver Catálogo</a>
+      <a href="#nosotros" class="btn-secondary">Nuestra historia</a>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">DISCIPLINA <span class="dot"></span></div>
+    <div class="marquee-item">ENFOQUE <span class="dot"></span></div>
+    <div class="marquee-item">PROGRESO <span class="dot"></span></div>
+    <div class="marquee-item">BARRIO MENTALITY <span class="dot"></span></div>
+    <div class="marquee-item">OVERSIZE <span class="dot"></span></div>
+    <div class="marquee-item">COMPRESIÓN <span class="dot"></span></div>
+    <div class="marquee-item">SUPLEMENTOS <span class="dot"></span></div>
+    <div class="marquee-item">TODO ARGENTINA <span class="dot"></span></div>
+    <div class="marquee-item">DISCIPLINA <span class="dot"></span></div>
+    <div class="marquee-item">ENFOQUE <span class="dot"></span></div>
+    <div class="marquee-item">PROGRESO <span class="dot"></span></div>
+    <div class="marquee-item">BARRIO MENTALITY <span class="dot"></span></div>
+    <div class="marquee-item">OVERSIZE <span class="dot"></span></div>
+    <div class="marquee-item">COMPRESIÓN <span class="dot"></span></div>
+    <div class="marquee-item">SUPLEMENTOS <span class="dot"></span></div>
+    <div class="marquee-item">TODO ARGENTINA <span class="dot"></span></div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="section" id="productos">
+  <p class="section-label reveal"><span class="silver-line"></span>Colección</p>
+  <h2 class="section-title reveal">LO QUE<br>HACEMOS</h2>
+
+  <div class="products-grid reveal">
+    <div class="product-card">
+      <div class="product-card-bg"></div>
+      <div class="product-placeholder"><span class="product-icon">👕</span></div>
+      <div class="product-card-overlay">
+        <p class="product-tag">Destacado</p>
+        <p class="product-name">OVERSIZE COLLECTION</p>
+      </div>
+      <div class="product-corner"><span>+</span></div>
+    </div>
+    <div class="product-card">
+      <div class="product-card-bg"></div>
+      <div class="product-placeholder"><span class="product-icon">🦺</span></div>
+      <div class="product-card-overlay">
+        <p class="product-tag">Performance</p>
+        <p class="product-name">COMPRESIÓN</p>
+      </div>
+      <div class="product-corner"><span>+</span></div>
+    </div>
+    <div class="product-card">
+      <div class="product-card-bg"></div>
+      <div class="product-placeholder"><span class="product-icon">💊</span></div>
+      <div class="product-card-overlay">
+        <p class="product-tag">Nutrición</p>
+        <p class="product-name">SUPLEMENTOS</p>
+      </div>
+      <div class="product-corner"><span>+</span></div>
+    </div>
+    <div class="product-card">
+      <div class="product-card-bg"></div>
+      <div class="product-placeholder"><span class="product-icon">👟</span></div>
+      <div class="product-card-overlay">
+        <p class="product-tag">Completo</p>
+        <p class="product-name">CONJUNTOS</p>
+      </div>
+      <div class="product-corner"><span>+</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFIESTO -->
+<section class="manifesto" id="nosotros">
+  <div class="manifesto-bg-text">BA</div>
+  <div class="manifesto-inner">
+    <p class="section-label reveal"><span class="silver-line"></span>Quiénes somos</p>
+    <blockquote class="manifesto-quote reveal">
+      "No somos una marca más.<br>
+      Somos <em>del barrio</em>,<br>
+      para los que trabajan en silencio."
+    </blockquote>
+    <p class="manifesto-body reveal">
+      Barrio Athletics nació de la disciplina del gym y la identidad de la calle. 
+      Cada prenda está pensada para los que entrenan de verdad, 
+      los que no necesitan validación — solo resultados.
+      Enviamos a todo Argentina porque la mentalidad no tiene fronteras.
+    </p>
+    <div class="manifesto-stats reveal">
+      <div>
+        <p class="stat-number">3</p>
+        <p class="stat-label">Categorías</p>
+      </div>
+      <div>
+        <p class="stat-number">ARG</p>
+        <p class="stat-label">Envíos nacionales</p>
+      </div>
+      <div>
+        <p class="stat-number">100%</p>
+        <p class="stat-label">Mentalidad barrio</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORÍAS -->
+<section id="contacto">
+  <div class="categories">
+    <div class="cat-card reveal">
+      <p class="cat-number">01</p>
+      <h3 class="cat-name">OVERSIZE</h3>
+      <p class="cat-desc">Streetwear con identidad. Prendas anchas, cómodas y con carácter — para la calle y el gym.</p>
+      <a href="#" class="cat-link">Ver más →</a>
+      <div class="cat-border"></div>
+    </div>
+    <div class="cat-card reveal">
+      <p class="cat-number">02</p>
+      <h3 class="cat-name">COMPRESIÓN</h3>
+      <p class="cat-desc">Performance sin excusas. Ropa técnica que acompaña cada repetición, cada sesión, cada meta.</p>
+      <a href="#" class="cat-link">Ver más →</a>
+      <div class="cat-border"></div>
+    </div>
+    <div class="cat-card reveal">
+      <p class="cat-number">03</p>
+      <h3 class="cat-name">SUPLEMENTOS</h3>
+      <p class="cat-desc">La base del progreso. Lo que necesitás para entrenar más, recuperar mejor y crecer de verdad.</p>
+      <a href="#" class="cat-link">Ver más →</a>
+      <div class="cat-border"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section">
+  <h2 class="cta-title reveal">
+    <span>¿LISTO PARA</span>
+    <span class="outline">VESTIRTE</span>
+    <span>DIFERENTE?</span>
+  </h2>
+  <p class="cta-sub reveal">Sumate a la comunidad. Consultá el catálogo por WhatsApp o Instagram.</p>
+  <div class="cta-btn-wrap reveal">
+    <a href="https://wa.me/54XXXXXXXXXX" class="btn-primary">Escribinos por WhatsApp</a>
+    <a href="https://instagram.com/barrio.athletics.ar" class="btn-secondary">Seguinos en IG</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-logo">BARRIO ATHLETICS</p>
+  <ul class="footer-links">
+    <li><a href="#">Instagram</a></li>
+    <li><a href="#">WhatsApp</a></li>
+    <li><a href="#">Envíos</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 Barrio Athletics — Del Barrio Para El Mundo</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Parallax hero bg text
+  const heroBgText = document.querySelector('.hero-bg-text');
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    if (heroBgText) {
+      heroBgText.style.transform = `translate(-50%, calc(-50% + ${scrollY * 0.3}px))`;
+    }
+  });
+</script>
+</body>
+</html>
